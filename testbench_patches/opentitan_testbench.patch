@@ -1,0 +1,94 @@
+diff --git a/hw/ip/aes/dv/aes_base_sim_cfg.hjson b/hw/ip/aes/dv/aes_base_sim_cfg.hjson
+index 829347b..626b65e 100644
+--- a/hw/ip/aes/dv/aes_base_sim_cfg.hjson
++++ b/hw/ip/aes/dv/aes_base_sim_cfg.hjson
+@@ -120,6 +120,12 @@
+       uvm_test_seq: aes_wake_up_vseq
+       reseed: 1
+     }
++    {
++      name: aes_fsdb_replay
++      uvm_test: aes_base_test
++      uvm_test_seq: aes_fsdb_replay_vseq
++      reseed: 1
++    }
+     {
+       name: aes_nist_vectors
+       uvm_test: aes_wake_up_test
+diff --git a/hw/ip/aes/dv/env/aes_env.core b/hw/ip/aes/dv/env/aes_env.core
+index 21d95c3..4b7e642 100644
+--- a/hw/ip/aes/dv/env/aes_env.core
++++ b/hw/ip/aes/dv/env/aes_env.core
+@@ -31,6 +31,7 @@ filesets:
+       - seq_lib/aes_base_vseq.sv: {is_include_file: true}
+       - seq_lib/aes_common_vseq.sv: {is_include_file: true}
+       - seq_lib/aes_wake_up_vseq.sv: {is_include_file: true}
++      - seq_lib/aes_fsdb_replay_vseq.sv: {is_include_file: true}
+       - seq_lib/aes_stress_vseq.sv: {is_include_file: true}
+       - seq_lib/aes_alert_reset_vseq.sv: {is_include_file: true}
+       - seq_lib/aes_nist_vectors_vseq.sv: {is_include_file: true}
+diff --git a/hw/ip/aes/dv/env/aes_scoreboard.sv b/hw/ip/aes/dv/env/aes_scoreboard.sv
+index 04dd263..c0cb932 100644
+--- a/hw/ip/aes/dv/env/aes_scoreboard.sv
++++ b/hw/ip/aes/dv/env/aes_scoreboard.sv
+@@ -338,13 +338,25 @@ class aes_scoreboard extends cip_base_scoreboard #(
+     aes_seq_item   complete_clone;
+     bit            do_read_check = 1'b0;
+     bit            write         = item.is_write();
+-    uvm_reg_addr_t csr_addr      = cfg.ral_models[ral_name].get_word_aligned_addr(item.a_addr);
+-
+-    // if access was to a valid csr, get the csr handle
+-    if (csr_addr inside {cfg.ral_models[ral_name].csr_addrs}) begin
+-      csr = cfg.ral_models[ral_name].default_map.get_reg_by_offset(csr_addr);
+-      `DV_CHECK_NE_FATAL(csr, null)
+-    end else begin
++    uvm_reg_addr_t csr_addr      = cfg.ral_models[ral_name].get_normalized_addr(item.a_addr) -
++                     cfg.ral_models[ral_name].default_map.get_base_addr();
++
++    case (csr_addr)
++      'h04, 'h08, 'h0c, 'h10, 'h14, 'h18, 'h1c, 'h20:
++        csr = ral.key_share0[(csr_addr - 'h04) / 4];
++      'h24, 'h28, 'h2c, 'h30, 'h34, 'h38, 'h3c, 'h40:
++        csr = ral.key_share1[(csr_addr - 'h24) / 4];
++      'h44, 'h48, 'h4c, 'h50: csr = ral.iv[(csr_addr - 'h44) / 4];
++      'h54, 'h58, 'h5c, 'h60: csr = ral.data_in[(csr_addr - 'h54) / 4];
++      'h64, 'h68, 'h6c, 'h70: csr = ral.data_out[(csr_addr - 'h64) / 4];
++      'h74: csr = ral.ctrl_shadowed;
++      'h78: csr = ral.ctrl_aux_shadowed;
++      'h7c: csr = ral.ctrl_aux_regwen;
++      'h80: csr = ral.trigger;
++      'h84: csr = ral.status;
++      default: ;
++    endcase
++    if (csr == null) begin
+       `uvm_fatal(`gfn, $sformatf("Access unexpected addr 0x%0h", csr_addr))
+     end
+ 
+diff --git a/hw/ip/aes/dv/env/seq_lib/aes_vseq_list.sv b/hw/ip/aes/dv/env/seq_lib/aes_vseq_list.sv
+index 9200e0d..4054dee 100644
+--- a/hw/ip/aes/dv/env/seq_lib/aes_vseq_list.sv
++++ b/hw/ip/aes/dv/env/seq_lib/aes_vseq_list.sv
+@@ -4,6 +4,7 @@
+ 
+ `include "aes_base_vseq.sv"
+ `include "aes_wake_up_vseq.sv"
++`include "aes_fsdb_replay_vseq.sv"
+ `include "aes_nist_vectors_vseq.sv"
+ `include "aes_nist_vectors_gcm_vseq.sv"
+ `include "aes_stress_vseq.sv"
+diff --git a/hw/ip/otbn/dv/uvm/env/otbn_env_cfg.sv b/hw/ip/otbn/dv/uvm/env/otbn_env_cfg.sv
+index 10b9276..4f0af14 100644
+--- a/hw/ip/otbn/dv/uvm/env/otbn_env_cfg.sv
++++ b/hw/ip/otbn/dv/uvm/env/otbn_env_cfg.sv
+@@ -43,7 +43,10 @@ class otbn_env_cfg extends cip_base_env_cfg #(.RAL_T(otbn_reg_block));
+ 
+   // What fraction of the time should sequences use a back-door method to load up the ELF, rather
+   // than generating memory transactions?
+-  int unsigned backdoor_load_pct = 50;
++  // Forced to 0 (always front-door/bus-visible) for the fsdb_replay capture experiments: a
++  // back-door DPI load never appears as bus activity in the FSDB, so it would give the capture
++  // engine nothing to extract. Not a functional RTL/DV change -- purely a capture-time default.
++  int unsigned backdoor_load_pct = 0;
+ 
+   // How often should sequences enable interrupts?
+   int unsigned enable_interrupts_pct = 50;

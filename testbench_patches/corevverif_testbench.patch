@@ -1,0 +1,143 @@
+diff --git a/cv32e40p/env/uvme/uvme_cv32e40p_cntxt.sv b/cv32e40p/env/uvme/uvme_cv32e40p_cntxt.sv
+index 02283fb..c08d6d9 100644
+--- a/cv32e40p/env/uvme/uvme_cv32e40p_cntxt.sv
++++ b/cv32e40p/env/uvme/uvme_cv32e40p_cntxt.sv
+@@ -32,7 +32,10 @@ class uvme_cv32e40p_cntxt_c extends uvm_object;
+    virtual uvma_debug_if                      debug_vif    ; ///< Virtual interface for debug 
+ 
+    // Hack to support backdoor updating of memory for vitual peripherals until we properly port RVFI/RVVI
++   // Only present when built against the optional third-party ISS (USE_ISS_IMPERAS).
++`ifdef USE_ISS_IMPERAS
+    virtual RVVI_memory                        rvvi_memory_vif;
++`endif
+ 
+    // Agent context handles
+    uvma_clknrst_cntxt_c    clknrst_cntxt;
+diff --git a/cv32e40p/env/uvme/uvme_cv32e40p_env.sv b/cv32e40p/env/uvme/uvme_cv32e40p_env.sv
+index 9cdc337..fcf0524 100644
+--- a/cv32e40p/env/uvme/uvme_cv32e40p_env.sv
++++ b/cv32e40p/env/uvme/uvme_cv32e40p_env.sv
+@@ -341,12 +341,15 @@ function void uvme_cv32e40p_env_c::retrieve_vifs();
+ 
+    // fixme:strichmo:This is a hack, that can be removed when RVFI/RVVI is enabled
+    // This enables the vp_rnd_num_seq to backdoor update memories when a "volatile" register is read
++   // Only present when built against the optional third-party ISS (USE_ISS_IMPERAS).
++`ifdef USE_ISS_IMPERAS
+    if (!uvm_config_db#(virtual RVVI_memory)::get(this, "", "rvvi_memory_vif", cntxt.rvvi_memory_vif)) begin
+       `uvm_fatal("VIF", $sformatf("Could not find rvvi_memory_vif handle of type %s in uvm_config_db", $typename(cntxt.rvvi_memory_vif)))
+    end
+    else begin
+       `uvm_info("VIF", $sformatf("Found rvvi_memory_vifhandle of type %s in uvm_config_db", $typename(cntxt.rvvi_memory_vif)), UVM_DEBUG)
+    end
++`endif
+ 
+ endfunction: retrieve_vifs
+ 
+diff --git a/cv32e40p/env/uvme/vseq/uvme_cv32e40p_vp_rand_num_seq.sv b/cv32e40p/env/uvme/vseq/uvme_cv32e40p_vp_rand_num_seq.sv
+index 29256ea..501f402 100644
+--- a/cv32e40p/env/uvme/vseq/uvme_cv32e40p_vp_rand_num_seq.sv
++++ b/cv32e40p/env/uvme/vseq/uvme_cv32e40p_vp_rand_num_seq.sv
+@@ -77,8 +77,10 @@ task uvme_cv32e40p_vp_rand_num_seq_c::vp_body(uvma_obi_memory_mon_trn_c mon_trn)
+ 
+    `uvm_info("VPRNDSEQ", $sformatf("Issuing a random number: 0x%08x", slv_rsp.rdata), UVM_HIGH);
+ 
++`ifdef USE_ISS_IMPERAS
+    // Temporary hack to write the random number into ISS memory so that ISS can "see" the random number GPR register load as the RTL
+    cv32e40p_cntxt.rvvi_memory_vif.mem[mon_trn.address >> 2] = slv_rsp.rdata;
++`endif
+ 
+    add_r_fields(mon_trn, slv_rsp);
+    `uvm_send(slv_rsp)
+diff --git a/cv32e40p/tb/uvmt/uvmt_cv32e40p_tb.sv b/cv32e40p/tb/uvmt/uvmt_cv32e40p_tb.sv
+index 5732c5e..8644247 100644
+--- a/cv32e40p/tb/uvmt/uvmt_cv32e40p_tb.sv
++++ b/cv32e40p/tb/uvmt/uvmt_cv32e40p_tb.sv
+@@ -34,6 +34,16 @@ module uvmt_cv32e40p_tb;
+    import uvmt_cv32e40p_pkg::*;
+    import uvme_cv32e40p_pkg::*;
+ 
++   // FSDB capture for the fsdb_replay experiments. Opt-in via +FSDB_DUMP so
++   // normal regression runs are unaffected; requires compiling with Verdi's
++   // PLI linked in (-P novas.tab pli.a).
++   initial begin : fsdb_dump_ctrl
++     if ($test$plusargs("FSDB_DUMP")) begin
++       $fsdbDumpfile("waves.fsdb");
++       $fsdbDumpvars(0, uvmt_cv32e40p_tb, "+all");
++     end
++   end
++
+    // DUT (core) parameters: refer to the CV2E40P User Manual.
+ `ifdef NO_PULP
+    parameter int CORE_PARAM_PULP_XPULP       = 0;
+@@ -238,7 +248,10 @@ module uvmt_cv32e40p_tb;
+ 
+   /**
+    * ISS WRAPPER instance:
++   * Only built when compiled against the optional third-party ISS (USE_ISS_IMPERAS,
++   * set automatically when ISS=IMPERAS). Not required for FSDB capture/replay work.
+    */
++`ifdef USE_ISS_IMPERAS
+     uvmt_cv32e40p_iss_wrap  #(
+                               .ID (0)
+                               )
+@@ -249,7 +262,7 @@ module uvmt_cv32e40p_tb;
+                                 );
+ 
+     /**
+-    * Step-and-Compare logic 
++    * Step-and-Compare logic
+     */
+     uvmt_cv32e40p_step_compare step_compare (.clknrst_if(clknrst_if),
+                                               .step_compare_if(step_compare_if) );
+@@ -258,12 +271,16 @@ module uvmt_cv32e40p_tb;
+     assign step_compare_if.insn_pc   = dut_wrap.cv32e40p_wrapper_i.tracer_i.insn_pc;
+     assign step_compare_if.riscy_GPR = dut_wrap.cv32e40p_wrapper_i.core_i.id_stage_i.register_file_i.mem;
+     assign clknrst_if_iss.reset_n = clknrst_if.reset_n;
++`endif
+ 
++`ifdef USE_ISS_IMPERAS
+     // Connect step-and-compare signals to interrupt_if for functional coverage of instructions and interrupts
+     assign interrupt_if.deferint = iss_wrap.io.deferint;
+     assign interrupt_if.ovp_cpu_state_stepi = step_compare_if.ovp_cpu_state_stepi;
++`endif
+ 
+-    // Interrupt modeling logic - used to time interrupt entry from RTL to the ISS    
++`ifdef USE_ISS_IMPERAS
++    // Interrupt modeling logic - used to time interrupt entry from RTL to the ISS
+     wire [31:0] irq_enabled;
+     reg [31:0] irq_deferint_ack;
+     reg [31:0] irq_deferint_sleep;
+@@ -380,6 +397,7 @@ module uvmt_cv32e40p_tb;
+         end
+       end
+     end
++`endif
+ 
+     // Count number of issued and retired instructions
+     // This makes synchronizing haltreq to RM easier
+@@ -408,6 +426,7 @@ module uvmt_cv32e40p_tb;
+         end
+     end
+ 
++`ifdef USE_ISS_IMPERAS
+     // A simple FSM for controlling haltreq into RM
+     typedef enum logic [1:0] {INACTIVE, DBG_TAKEN, DRIVE_REQ} dbg_state_e;
+     dbg_state_e debug_req_state;
+@@ -451,6 +470,7 @@ module uvmt_cv32e40p_tb;
+           endcase
+       end
+     end
++`endif
+ 
+    /**
+     * Test bench entry point.
+@@ -482,7 +502,9 @@ module uvmt_cv32e40p_tb;
+      uvm_config_db#(virtual uvmt_cv32e40p_isa_covg_if        )::set(.cntxt(null), .inst_name("*.env"),                        .field_name("isa_covg_vif"),     .value(isa_covg_if)                                );
+      uvm_config_db#(virtual uvma_interrupt_if                )::set(.cntxt(null), .inst_name("*.env"),                        .field_name("intr_vif"),         .value(interrupt_if)                               );
+      uvm_config_db#(virtual uvma_debug_if                    )::set(.cntxt(null), .inst_name("*.env"),                        .field_name("debug_vif"),        .value(debug_if)                                   );
++`ifdef USE_ISS_IMPERAS
+      uvm_config_db#(virtual RVVI_memory                      )::set(.cntxt(null), .inst_name("*.env"),                        .field_name("rvvi_memory_vif"),  .value(iss_wrap.ram.memory)                        );
++`endif
+ 
+      // Make the DUT Wrapper Virtual Peripheral's status outputs available to the base_test
+      uvm_config_db#(bit      )::set(.cntxt(null), .inst_name("*"), .field_name("tp"),     .value(1'b0)        );

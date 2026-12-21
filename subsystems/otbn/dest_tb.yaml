@@ -1,0 +1,13 @@
+subsystem: otbn
+variety: file
+description: >
+  OTBN's DV environment can load a compiled ELF's IMEM/DMEM content either
+  via a back-door DPI call or by generating real TileLink bus write
+  transactions (front-door). This targets that front-door path: the
+  captured write-data words are reassembled, in bus order, into a
+  $readmemh-compatible hex memory image -- reconstructing the loaded
+  program purely from observed bus activity, with no ELF, compiler, or
+  original test source involved.
+target:
+  format: hex32
+  field: data

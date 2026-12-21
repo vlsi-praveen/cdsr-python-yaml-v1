@@ -1,0 +1,40 @@
+# LAYER 2 -- EXTRACTION: how raw signal transitions become transactions.
+#
+# Refers ONLY to `role` names declared in config.yaml -- never a hier_path
+# directly. Pick ONE of the two qualifier shapes below and delete the other.
+
+subsystem: REPLACE_ME
+protocol: REPLACE_ME   # free-text name, e.g. "my_bus_protocol_v1"
+
+# ---- OPTION A: single-phase (request and response are the same cycle) ----
+# Use this when your bus completes a transfer in one handshake, e.g. a
+# valid/ready pair sampled together (TileLink-UL's a_valid/a_ready).
+qualifier:
+  signals: [REPLACE_ME, REPLACE_ME]   # roles from config.yaml; ALL must read 1 on a cycle to qualify
+  # filters:                          # OPTIONAL: narrow which qualifying cycles are kept
+  #   - role: REPLACE_ME              #   e.g. an opcode role
+  #     in: [0, 1]                    #   e.g. only keep opcodes 0 and 1 (writes)
+
+# ---- OPTION B: two-phase (request now, response later; may be pipelined) --
+# Use this when address and data arrive on DIFFERENT cycles and the next
+# request can be issued before the previous response returns (e.g. OBI).
+# Delete OPTION A above and uncomment this if so:
+#
+# qualifier:
+#   request:
+#     signals: [REPLACE_ME, REPLACE_ME]   # e.g. [req, gnt]
+#     # filters: [...]                    # OPTIONAL, same shape as above
+#   response:
+#     signals: [REPLACE_ME]               # e.g. [rvalid]
+#     # filters: [...]
+
+fields:
+  # Each field ends up as `fields.<name>` on the extracted transaction, and
+  # is what Layer 3 maps to the destination format. For a two-phase
+  # qualifier, add `phase: request` or `phase: response` per field so the
+  # engine knows which side to sample it from.
+  - name: REPLACE_ME       # e.g. address
+    source: REPLACE_ME     # role name from config.yaml
+    # phase: request        # only needed for the two-phase qualifier shape
+  - name: REPLACE_ME
+    source: REPLACE_ME

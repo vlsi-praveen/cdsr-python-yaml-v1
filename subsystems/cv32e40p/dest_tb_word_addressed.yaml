@@ -1,0 +1,11 @@
+subsystem: cv32e40p
+variety: file
+description: >
+  Alternative Layer 3 for the same CV32E40P transactions: word-addressed
+  $readmemh image (one 32-bit word per line, @<word_index> at gaps), for a
+  destination memory modelled as a 32-bit word array.
+target:
+  format: hex32_addressed
+  address_field: address
+  data_field: data
+  word_size_bytes: 4

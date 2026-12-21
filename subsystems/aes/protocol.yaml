@@ -1,0 +1,40 @@
+subsystem: aes
+protocol: tilelink_ul
+description: >
+  A TL-UL 'a' channel request completes on the cycle where the host asserts
+  a_valid and the device simultaneously asserts a_ready (both signals must
+  be high for the transaction to actually be accepted -- neither one alone
+  is sufficient). Each accepted request is FIFO-paired with an accepted
+  d_valid/d_ready response so destination replay can check response errors
+  and stable payload reads. The destination policy translates captured AES
+  STATUS reads into semantic waits because polling-cycle counts can differ
+  across chip and IP environments while the observed status value is the
+  synchronization requirement.
+qualifier:
+  request:
+    signals: [req_valid, req_ready]
+  response:
+    signals: [rsp_valid, rsp_ready]
+fields:
+  - name: opcode
+    source: opcode
+    phase: request
+  - name: address
+    source: address
+    phase: request
+    transform:
+      type: subtract
+      value: 0x41100000
+  - name: data
+    source: data
+    phase: request
+  - name: mask
+    source: mask
+    phase: request
+  - name: response_data
+    source: rsp_data
+    phase: response
+  - name: response_error
+    source: rsp_error
+    phase: response
+transaction_name: tl_a_channel_txn

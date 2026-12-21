@@ -1,0 +1,14 @@
+subsystem: aes
+variety: sequence
+description: >
+  Plain UVM sequence of tl_seq_item pushed through the AES IP testbench's
+  tl_agent (hw/dv/sv/tl_agent), used for the aes_smoke extraction benchmark.
+target:
+  template: uvm_sequence.sv.j2
+  sequence_class: aes_fsdb_replay_seq
+  item_class: tl_seq_item
+  field_map:
+    opcode: a_opcode
+    address: a_addr
+    data: a_data
+    mask: a_mask

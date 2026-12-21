@@ -1,0 +1,30 @@
+# LAYER 1 -- CONFIG: which signals to pull out of the FSDB.
+#
+# Copy this directory (subsystems/_template/) to subsystems/<your_subsystem>/
+# and edit all three files. This is the ONLY layer with hierarchical paths --
+# everything downstream refers to the `role` names you pick here.
+#
+# How to find hier_path values: open your captured FSDB in Verdi (or run
+# `fsdb2vcd yourfile.fsdb -o /tmp/x.vcd` and grep the resulting VCD for
+# `$scope`/`$var` lines) and note the dot-separated path from the top scope
+# down to each signal you care about.
+
+subsystem: REPLACE_ME               # short name, used in log messages and output naming
+
+clock: REPLACE_ME.path.to.clk       # hierarchical path to the clock signal
+reset: REPLACE_ME.path.to.rst_n     # hierarchical path to the reset signal (informational; not yet consumed by the engine)
+reset_active_low: true              # true if reset is asserted when this signal reads 0
+
+signals:
+  # One entry per signal worth capturing. `role` is the short name Layer 2
+  # and Layer 3 will refer to -- pick names that describe what the signal
+  # DOES (req_valid, opcode, address, data), not raw port names, so this
+  # stays readable independent of your DUT's exact naming.
+  - role: REPLACE_ME          # e.g. req_valid
+    hier_path: REPLACE_ME     # e.g. tb.my_if.h2d.valid
+    width: 1                  # bit width
+  - role: REPLACE_ME
+    hier_path: REPLACE_ME
+    width: 1
+  # ... add as many as your protocol needs (typically 3-8: a couple of
+  # handshake signals plus opcode/address/data-style payload fields)

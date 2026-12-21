@@ -1,0 +1,18 @@
+subsystem: cv32e40p
+variety: file
+description: >
+  uvmt_cv32e40p's own testbench loads the compiled program via
+  $readmemh("<test>.hex", ...) into instruction memory (confirmed in the
+  hello-world run log: "Loading memory contents from .../hello-world.hex").
+  This reconstructs an equivalent hex memory image purely from the
+  fetch-response data words observed on the OBI instruction bus, in fetch
+  order -- no ELF, compiler, or original test source involved. (Since
+  fetch order follows the dynamic control flow rather than strictly
+  ascending address order, this captures the code that was proven to
+  execute during the run, not necessarily unreached padding/data bytes --
+  sufficient for replaying the exercised program behavior.)
+target:
+  format: hex_bytes_addressed
+  address_field: address
+  data_field: data
+  data_width_bytes: 4

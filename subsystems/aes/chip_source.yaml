@@ -1,0 +1,51 @@
+subsystem: aes
+description: >
+  AES TileLink-UL request and response channels at the Earlgrey chip-level
+  AES instance. This source mapping is separate from config.yaml, which maps
+  the destination AES module testbench interface.
+fsdb_scope:
+  path: /tb/dut/top_earlgrey/earlgrey_pd_main/u_aes
+  level: 2
+clock: tb.dut.top_earlgrey.earlgrey_pd_main.u_aes.clk_i
+reset: tb.dut.top_earlgrey.earlgrey_pd_main.u_aes.rst_ni
+reset_active_low: true
+signals:
+  - role: req_valid
+    hier_path: tb.dut.top_earlgrey.earlgrey_pd_main.u_aes.tl_i.a_valid
+    width: 1
+  - role: req_ready
+    hier_path: tb.dut.top_earlgrey.earlgrey_pd_main.u_aes.tl_o.a_ready
+    width: 1
+  - role: opcode
+    hier_path: tb.dut.top_earlgrey.earlgrey_pd_main.u_aes.tl_i.a_opcode
+    width: 3
+  - role: address
+    hier_path: tb.dut.top_earlgrey.earlgrey_pd_main.u_aes.tl_i.a_address
+    width: 32
+  - role: data
+    hier_path: tb.dut.top_earlgrey.earlgrey_pd_main.u_aes.tl_i.a_data
+    width: 32
+  - role: mask
+    hier_path: tb.dut.top_earlgrey.earlgrey_pd_main.u_aes.tl_i.a_mask
+    width: 4
+  - role: req_source
+    hier_path: tb.dut.top_earlgrey.earlgrey_pd_main.u_aes.tl_i.a_source
+    width: 8
+  - role: rsp_valid
+    hier_path: tb.dut.top_earlgrey.earlgrey_pd_main.u_aes.tl_o.d_valid
+    width: 1
+  - role: rsp_ready
+    hier_path: tb.dut.top_earlgrey.earlgrey_pd_main.u_aes.tl_i.d_ready
+    width: 1
+  - role: rsp_opcode
+    hier_path: tb.dut.top_earlgrey.earlgrey_pd_main.u_aes.tl_o.d_opcode
+    width: 3
+  - role: rsp_data
+    hier_path: tb.dut.top_earlgrey.earlgrey_pd_main.u_aes.tl_o.d_data
+    width: 32
+  - role: rsp_source
+    hier_path: tb.dut.top_earlgrey.earlgrey_pd_main.u_aes.tl_o.d_source
+    width: 8
+  - role: rsp_error
+    hier_path: tb.dut.top_earlgrey.earlgrey_pd_main.u_aes.tl_o.d_error
+    width: 1

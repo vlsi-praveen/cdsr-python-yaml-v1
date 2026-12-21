@@ -1,0 +1,105 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Layer 3: Destination testbench mapping",
+  "description": "Declares which module-level stimulus variety applies and how captured transactions map onto it. Subsystem-specific: target format/class names change per IP, but the 'file' vs 'sequence' variety split is generic.",
+  "type": "object",
+  "required": ["subsystem", "variety", "target"],
+  "properties": {
+    "subsystem": {"type": "string"},
+    "variety": {"enum": ["file", "sequence"]},
+    "description": {"type": "string"},
+    "target": {
+      "type": "object",
+      "description": "Variety-specific shape."
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"variety": {"const": "file"}}},
+      "then": {
+        "properties": {
+          "target": {
+            "oneOf": [
+              {
+                "type": "object",
+                "description": "Flat dump: one field, written in the order transactions were captured. Only valid when that order already matches the destination's expected load order (e.g. a strictly sequential bus-write load).",
+                "required": ["format", "field"],
+                "properties": {
+                  "format": {"enum": ["hex8", "hex32"]},
+                  "field": {"type": "string"}
+                }
+              },
+              {
+                "type": "object",
+                "description": "Address-indexed dump ($readmemh '@address' directives): required whenever capture order doesn't match destination address order, e.g. a dynamic instruction-fetch trace with branches/loops.",
+                "required": ["format", "address_field", "data_field", "word_size_bytes"],
+                "properties": {
+                  "format": {"const": "hex32_addressed"},
+                  "address_field": {"type": "string"},
+                  "data_field": {"type": "string"},
+                  "word_size_bytes": {"type": "integer", "minimum": 1, "description": "Byte address is divided by this to get the destination memory's word index."}
+                }
+              },
+              {
+                "type": "object",
+                "description": "Byte-addressed, byte-per-line $readmemh output (little-endian) matching destination TBs whose memory model is a byte array rather than a word array.",
+                "required": ["format", "address_field", "data_field", "data_width_bytes"],
+                "properties": {
+                  "format": {"const": "hex_bytes_addressed"},
+                  "address_field": {"type": "string"},
+                  "data_field": {"type": "string"},
+                  "data_width_bytes": {"type": "integer", "minimum": 1, "description": "Number of bytes each captured data value spans, decomposed little-endian starting at address_field."}
+                }
+              },
+              {
+                "type": "object",
+                "description": "Fixed-width multi-field records, one or more output lines per transaction (lane fan-out), for destinations expecting a specific column layout (e.g. a DPI unit-test input file) rather than a raw memory image.",
+                "required": ["format", "fields"],
+                "properties": {
+                  "format": {"const": "multi_record"},
+                  "header": {"type": "string", "description": "Written once, before the first record."},
+                  "separator": {"type": "string", "description": "Written between transactions' record blocks (not after the last one)."},
+                  "lane_count": {"type": "integer", "minimum": 1, "default": 1, "description": "Output lines per transaction. >1 requires at least one field with lane: true."},
+                  "fields": {
+                    "type": "array",
+                    "minItems": 1,
+                    "description": "Column order for each output line.",
+                    "items": {
+                      "type": "object",
+                      "required": ["name"],
+                      "properties": {
+                        "name": {"type": "string"},
+                        "const": {"type": "string", "description": "Literal value on every line, used verbatim (already-formatted by the author)."},
+                        "from": {"type": "string", "description": "Layer 2 field name to render as hex."},
+                        "lane": {"type": "boolean", "default": false, "description": "If true, 'from' must be a Layer 2 field produced by a 'lanes' transform; index into it with the current output line's lane index."},
+                        "width": {"type": "integer", "minimum": 1, "description": "Zero-padded hex digit count for 'from' fields. Omit for minimal-width hex."}
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"variety": {"const": "sequence"}}},
+      "then": {
+        "properties": {
+          "target": {
+            "type": "object",
+            "required": ["template", "sequence_class"],
+            "properties": {
+              "template": {"type": "string"},
+              "sequence_class": {"type": "string"},
+              "item_class": {"type": "string"},
+              "field_map": {"type": "object"},
+              "message_end_read_address": {"type": "integer", "minimum": 0}
+            }
+          }
+        }
+      }
+    }
+  ]
+}

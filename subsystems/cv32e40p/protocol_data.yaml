@@ -1,0 +1,23 @@
+subsystem: cv32e40p
+protocol: obi_data_access
+description: >
+  Same split-phase, pipelined OBI qualifier shape as the instruction-fetch
+  protocol, restricted to reads (we=0) at the request phase: only reads
+  contribute memory *content* worth reconstructing here (writes are the
+  program producing new data, not something to preload).
+qualifier:
+  request:
+    signals: [data_req, data_gnt]
+    filters:
+      - role: data_we
+        in: [0]
+  response:
+    signals: [data_rvalid]
+fields:
+  - name: address
+    source: data_addr
+    phase: request
+  - name: data
+    source: data_rdata
+    phase: response
+transaction_name: obi_data_read_txn

@@ -1,0 +1,11 @@
+{
+ "subsystem": "cv32e40p",
+ "variety": "file",
+ "approach": "fsdb2vcd",
+ "n_sources": 2,
+ "bt": null,
+ "et": null,
+ "fsdb_bytes": 1247921,
+ "n_transactions": 16290,
+ "n_written": 1719
+}

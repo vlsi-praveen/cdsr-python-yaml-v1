@@ -1,0 +1,24 @@
+subsystem: cv32e40p
+protocol: obi_instr_fetch
+description: >
+  OBI's instruction fetch is split-phase and pipelined: the address
+  handshake (req & gnt) can complete for the next fetch before the
+  previous fetch's response (rvalid, carrying rdata) arrives -- unlike
+  AES/OTBN's single-cycle TileLink-UL request. Address (request phase) and
+  data (response phase) are captured as two independent qualifying-edge
+  streams and FIFO-paired, which is exactly why the engine's two-phase
+  qualifier exists: this protocol cannot be expressed with a single
+  same-cycle qualifier the way TileLink-UL can.
+qualifier:
+  request:
+    signals: [instr_req, instr_gnt]
+  response:
+    signals: [instr_rvalid]
+fields:
+  - name: address
+    source: instr_addr
+    phase: request
+  - name: data
+    source: instr_rdata
+    phase: response
+transaction_name: obi_instr_fetch_txn

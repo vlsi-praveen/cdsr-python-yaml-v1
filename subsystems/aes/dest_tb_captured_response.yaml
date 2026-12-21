@@ -1,0 +1,20 @@
+subsystem: aes
+variety: sequence
+description: >
+  Optional replay-fidelity audit. This mapping compares AES output reads with
+  the values observed in the source capture. It is separate from the primary
+  reference-model policy in dest_tb.yaml and must not be used as the oracle for
+  failure reproduction.
+target:
+  template: opentitan_tl_vseq.sv.j2
+  sequence_class: aes_fsdb_replay_vseq
+  base_class: aes_base_vseq
+  opcode_field: opcode
+  address_field: address
+  data_field: data
+  mask_field: mask
+  response_data_field: response_data
+  response_error_field: response_error
+  checked_read_addresses: [0x64, 0x68, 0x6c, 0x70]
+  status_poll_address: 0x84
+  message_end_read_address: 0x70

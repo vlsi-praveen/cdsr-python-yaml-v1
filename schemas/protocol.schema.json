@@ -1,0 +1,112 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Layer 2: Protocol capture configuration",
+  "description": "Declares how raw signal transitions become semantic transactions. Protocol-specific: qualifier and field rules change per IP/bus, but the engine interprets this shape identically regardless of protocol.",
+  "type": "object",
+  "required": ["subsystem", "protocol", "qualifier", "fields"],
+  "definitions": {
+    "phase_qualifier": {
+      "type": "object",
+      "required": ["signals"],
+      "properties": {
+        "signals": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string"}
+        },
+        "filters": {
+          "type": "array",
+          "description": "Extra value-match conditions evaluated at the same qualifying edge. All filters must pass for the edge to produce/pair a transaction.",
+          "items": {
+            "type": "object",
+            "required": ["role", "in"],
+            "properties": {
+              "role": {"type": "string"},
+              "in": {"type": "array", "items": {"type": "integer"}, "minItems": 1}
+            }
+          }
+        }
+      }
+    }
+  },
+  "properties": {
+    "subsystem": {"type": "string"},
+    "protocol": {"type": "string", "description": "Free-text protocol family name, e.g. tilelink_ul, obi_instr_fetch, otbn_accel_isa"},
+    "description": {"type": "string"},
+    "qualifier": {
+      "description": "Either a single-phase qualifier (request and response arrive on the same cycle, e.g. TileLink-UL's valid+ready) or a two-phase qualifier (address and data phases are separated in time and must be FIFO-paired, e.g. a pipelined OBI bus: address handshake now, data response later).",
+      "oneOf": [
+        {"$ref": "#/definitions/phase_qualifier"},
+        {
+          "type": "object",
+          "required": ["request", "response"],
+          "properties": {
+            "request": {"$ref": "#/definitions/phase_qualifier"},
+            "response": {"$ref": "#/definitions/phase_qualifier"}
+          }
+        }
+      ]
+    },
+    "fields": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "source"],
+        "properties": {
+          "name": {"type": "string", "description": "Field name in the emitted transaction"},
+          "source": {"type": "string", "description": "Role (from Layer 1) sampled for this field"},
+          "phase": {
+            "enum": ["request", "response"],
+            "default": "request",
+            "description": "For two-phase qualifiers only: which phase's edge this field is sampled at."
+          },
+          "transform": {
+            "description": "Optional value transform applied to the sampled integer before it becomes the field's value. Omit for a plain direct copy.",
+            "oneOf": [
+              {
+                "type": "object",
+                "description": "Bitwise mask, e.g. for a field that's only some low bits of a wider signal.",
+                "required": ["type", "mask"],
+                "properties": {
+                  "type": {"const": "mask"},
+                  "mask": {"type": ["integer", "string"], "description": "Integer or '0x...' string."}
+                }
+              },
+              {
+                "type": "object",
+                "description": "Subtracts a fixed integer from a defined sampled value, e.g. rebasing a chip address to a module-local offset.",
+                "required": ["type", "value"],
+                "properties": {
+                  "type": {"const": "subtract"},
+                  "value": {"type": ["integer", "string"], "description": "Integer or '0x...' string."}
+                }
+              },
+              {
+                "type": "object",
+                "description": "Table lookup, e.g. mapping an opcode/mode encoding to a different output encoding.",
+                "required": ["type", "table"],
+                "properties": {
+                  "type": {"const": "lookup"},
+                  "table": {"type": "object", "description": "Maps the sampled integer (as a string key) to an output integer."},
+                  "default": {"type": "integer", "description": "Used if the sampled value isn't a key in table; omit to error instead."}
+                }
+              },
+              {
+                "type": "object",
+                "description": "Splits a wide bus into N equal-width lanes, producing a list of N integers instead of one scalar. Pair with Layer 3's per-field 'lane: true' to fan one transaction out into N output records.",
+                "required": ["type", "count", "width"],
+                "properties": {
+                  "type": {"const": "lanes"},
+                  "count": {"type": "integer", "minimum": 1},
+                  "width": {"type": "integer", "minimum": 1, "description": "Bits per lane. lane[0] is the MOST significant slice of the source value."}
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "transaction_name": {"type": "string"}
+  }
+}

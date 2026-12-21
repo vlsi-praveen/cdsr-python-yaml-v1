@@ -1,0 +1,19 @@
+subsystem: aes
+protocol: tilelink_ul
+description: >
+  Single-phase TL-UL 'a' channel qualifier used for the aes_smoke extraction
+  benchmark (207 transactions): a request is accepted on a cycle where both
+  a_valid and a_ready are high. Pairs with ../aes/config.yaml (IP-boundary
+  Layer 1) and dest_tb.yaml in this directory.
+qualifier:
+  signals: [req_valid, req_ready]
+fields:
+  - name: opcode
+    source: opcode
+  - name: address
+    source: address
+  - name: data
+    source: data
+  - name: mask
+    source: mask
+transaction_name: tl_a_channel_txn

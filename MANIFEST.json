@@ -1,0 +1,15 @@
+{
+ "release": "v1.1",
+ "license": "Apache-2.0",
+ "engine_physical_lines": 935,
+ "upstream_revisions": {
+  "opentitan": "2695753ca0adf7d8748fa7a494d7aa5bb9972914",
+  "core-v-verif": "f3b1f971e0e6b94deae46d279cc50ca390785369"
+ },
+ "tools": {
+  "waveform_reader": "vendor fsdb2vcd utility or NPI (licensed; versions not recorded)",
+  "python": "3.x"
+ },
+ "raw_waveforms_included": false,
+ "full_simulator_logs_included": false
+}

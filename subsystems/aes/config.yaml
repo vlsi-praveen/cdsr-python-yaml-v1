@@ -1,0 +1,27 @@
+subsystem: aes
+description: >
+  AES DUT TileLink-UL host-to-device (h2d) request channel and device
+  ready signal, as seen at the OpenTitan chip-level DV testbench boundary
+  (hw/ip/aes/dv, captured via the shared TL-UL agent interface tl_if).
+clock: tb.clk
+reset: tb.rst_ni
+reset_active_low: true
+signals:
+  - role: req_valid
+    hier_path: tb.tl_if.h2d.a_valid
+    width: 1
+  - role: req_ready
+    hier_path: tb.tl_if.d2h.a_ready
+    width: 1
+  - role: opcode
+    hier_path: tb.tl_if.h2d.a_opcode
+    width: 3
+  - role: address
+    hier_path: tb.tl_if.h2d.a_address
+    width: 32
+  - role: data
+    hier_path: tb.tl_if.h2d.a_data
+    width: 32
+  - role: mask
+    hier_path: tb.tl_if.h2d.a_mask
+    width: 4

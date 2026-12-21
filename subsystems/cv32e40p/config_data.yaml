@@ -1,0 +1,32 @@
+subsystem: cv32e40p
+description: >
+  CV32E40P core-level LOAD/STORE (data) OBI bus, at the same
+  uvma_obi_memory agent boundary as the instruction-fetch probe. This
+  testbench backs instruction fetch AND data load/store with the SAME
+  underlying memory image (loaded once from one hex file), so a complete
+  reconstruction requires capturing data reads too -- otherwise constants,
+  jump tables, and .rodata content that the core only ever touches via
+  load instructions (never fetched as an instruction) are missing from
+  the replay image.
+clock: uvmt_cv32e40p_tb.clknrst_if.clk
+reset: uvmt_cv32e40p_tb.clknrst_if.reset_n
+reset_active_low: true
+signals:
+  - role: data_req
+    hier_path: uvmt_cv32e40p_tb.obi_memory_data_if.req
+    width: 1
+  - role: data_gnt
+    hier_path: uvmt_cv32e40p_tb.obi_memory_data_if.gnt
+    width: 1
+  - role: data_addr
+    hier_path: uvmt_cv32e40p_tb.obi_memory_data_if.addr
+    width: 32
+  - role: data_we
+    hier_path: uvmt_cv32e40p_tb.obi_memory_data_if.we
+    width: 1
+  - role: data_rvalid
+    hier_path: uvmt_cv32e40p_tb.obi_memory_data_if.rvalid
+    width: 1
+  - role: data_rdata
+    hier_path: uvmt_cv32e40p_tb.obi_memory_data_if.rdata
+    width: 32

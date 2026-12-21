@@ -1,0 +1,24 @@
+subsystem: aes
+variety: sequence
+description: >
+  AES's module-level DV environment (hw/ip/aes/dv) already drives the DUT
+  purely via UVM sequence items pushed onto the shared tl_agent -- there is
+  no file-based stimulus loader for this TB. The generated sequence below
+  replays the captured chip-level transaction list directly through that
+  same agent (hw/dv/sv/tl_agent, item class tl_seq_item), deterministically
+  (no randomization). Captured output reads are replayed without using their
+  values as expectations; the AES scoreboard independently predicts and
+  checks those outputs with its C reference model.
+target:
+  template: opentitan_tl_vseq.sv.j2
+  sequence_class: aes_fsdb_replay_vseq
+  base_class: aes_base_vseq
+  opcode_field: opcode
+  address_field: address
+  data_field: data
+  mask_field: mask
+  response_data_field: response_data
+  response_error_field: response_error
+  checked_read_addresses: []
+  status_poll_address: 0x84
+  message_end_read_address: 0x70

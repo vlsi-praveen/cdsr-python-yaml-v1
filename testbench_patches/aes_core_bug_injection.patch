@@ -1,0 +1,10 @@
+diff --git a/hw/ip/aes/rtl/aes_core.sv b/hw/ip/aes/rtl/aes_core.sv
+--- a/hw/ip/aes/rtl/aes_core.sv
++++ b/hw/ip/aes/rtl/aes_core.sv
+@@ -1041,7 +1041,7 @@
+   always_comb begin : data_out_put
+     for (int i = 0; i < NumRegsData; i++) begin
+-      hw2reg.data_out[i].d = data_out_q[i];
++      hw2reg.data_out[i].d = data_out_q[i] ^ ((i == 0) ? 32'h00000001 : 32'h00000000);
+     end
+   end

@@ -1,0 +1,26 @@
+{
+ "raw_transactions": 16290,
+ "instr_fetch_requests": 13808,
+ "data_read_requests": 2482,
+ "data_write_requests": 1937,
+ "replay_image_bytes": 6888,
+ "replay_image_distinct_words": 1726,
+ "written_words": 444,
+ "instruction_fetch_words": {
+  "unique_words": 1472,
+  "read_only_compared": 1472,
+  "byte_exact": 1472,
+  "mismatching": 0,
+  "excluded_written": 0,
+  "not_in_golden_or_partial": 0
+ },
+ "data_read_only_words": {
+  "unique_words": 247,
+  "read_only_compared": 91,
+  "byte_exact": 63,
+  "mismatching": 28,
+  "excluded_written": 156,
+  "not_in_golden_or_partial": 0
+ },
+ "unaligned_data_read_requests": 500
+}

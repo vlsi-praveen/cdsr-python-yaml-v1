@@ -1,0 +1,11 @@
+{
+ "subsystem": "aes",
+ "variety": "sequence",
+ "approach": "fsdb2vcd",
+ "n_sources": 1,
+ "bt": null,
+ "et": null,
+ "fsdb_bytes": 372027584,
+ "n_transactions": 50,
+ "n_written": 50
+}

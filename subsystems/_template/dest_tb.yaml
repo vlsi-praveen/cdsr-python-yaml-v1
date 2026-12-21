@@ -1,0 +1,44 @@
+# STUB: placeholder, completed per target (not schema-valid as shipped)
+# LAYER 3 -- TARGET MAPPING: how a transaction list becomes stimulus for
+# YOUR destination testbench.
+#
+# Refers ONLY to Layer 2's output field `name`s -- never a `role` or
+# hier_path. Pick ONE variety below based on what your destination
+# testbench already accepts (look at how its EXISTING tests load stimulus).
+
+subsystem: REPLACE_ME
+variety: REPLACE_ME   # "sequence" or "file"
+
+# ---- IF variety: sequence -------------------------------------------------
+# For testbenches with no file-based stimulus path -- driven by pushing UVM
+# sequence items through an existing agent.
+# target:
+#   template: uvm_sequence.sv.j2                # engine-provided template; usually don't need a custom one
+#   sequence_class: REPLACE_ME_replay_seq        # name for the generated class
+#   item_class: REPLACE_ME                       # your agent's existing sequence-item class
+#   field_map:                                   # Layer-2 field name -> item_class field name
+#     REPLACE_ME: REPLACE_ME
+
+# ---- IF variety: file ------------------------------------------------------
+# For testbenches that load a program/memory image via something like
+# $readmemh. Three formats, simplest first -- use the simplest one that's
+# actually correct for your capture order (see the Layer 3 description in the paper):
+#
+# (a) flat -- only correct if capture order already matches load order
+# target:
+#   format: hex32          # or hex8
+#   field: REPLACE_ME      # Layer-2 field name to dump, one value per line
+#
+# (b) word-addressed -- for non-address-ordered captures (e.g. branches/loops)
+# target:
+#   format: hex32_addressed
+#   address_field: REPLACE_ME
+#   data_field: REPLACE_ME
+#   word_size_bytes: 4      # bytes per destination memory word
+#
+# (c) byte-addressed -- as (b), for a byte-array-modeled destination memory
+# target:
+#   format: hex_bytes_addressed
+#   address_field: REPLACE_ME
+#   data_field: REPLACE_ME
+#   data_width_bytes: 4      # bytes per captured data value, decomposed little-endian

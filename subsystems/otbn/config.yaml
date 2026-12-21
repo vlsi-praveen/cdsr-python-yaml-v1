@@ -1,0 +1,29 @@
+subsystem: otbn
+description: >
+  OTBN DUT TileLink-UL host-to-device (h2d) request channel and device
+  ready signal, at the same tl_if boundary used by OpenTitan's shared TL
+  agent (hw/dv/sv/tl_agent) -- identical role/path shape to AES's Layer 1,
+  since both DV environments expose the DUT through the same TL-UL
+  convention. Only Layer 3 (destination variety) differs between the two.
+clock: tb.clk
+reset: tb.rst_ni
+reset_active_low: true
+signals:
+  - role: req_valid
+    hier_path: tb.tl_if.h2d.a_valid
+    width: 1
+  - role: req_ready
+    hier_path: tb.tl_if.d2h.a_ready
+    width: 1
+  - role: opcode
+    hier_path: tb.tl_if.h2d.a_opcode
+    width: 3
+  - role: address
+    hier_path: tb.tl_if.h2d.a_address
+    width: 32
+  - role: data
+    hier_path: tb.tl_if.h2d.a_data
+    width: 32
+  - role: mask
+    hier_path: tb.tl_if.h2d.a_mask
+    width: 4

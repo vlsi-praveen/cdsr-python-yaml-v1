@@ -1,0 +1,27 @@
+subsystem: cv32e40p
+description: >
+  CV32E40P core-level instruction-fetch OBI bus, at the shared
+  uvma_obi_memory agent boundary (lib/uvm_agents/uvma_obi_memory) between
+  the core and its instruction memory model. A genuinely different
+  protocol family from AES/OTBN's TileLink-UL: OBI splits the address and
+  data phases in time and pipelines them (the core may issue the next
+  fetch address before the previous fetch's data returns).
+clock: uvmt_cv32e40p_tb.clknrst_if.clk
+reset: uvmt_cv32e40p_tb.clknrst_if.reset_n
+reset_active_low: true
+signals:
+  - role: instr_req
+    hier_path: uvmt_cv32e40p_tb.obi_memory_instr_if.req
+    width: 1
+  - role: instr_gnt
+    hier_path: uvmt_cv32e40p_tb.obi_memory_instr_if.gnt
+    width: 1
+  - role: instr_addr
+    hier_path: uvmt_cv32e40p_tb.obi_memory_instr_if.addr
+    width: 32
+  - role: instr_rvalid
+    hier_path: uvmt_cv32e40p_tb.obi_memory_instr_if.rvalid
+    width: 1
+  - role: instr_rdata
+    hier_path: uvmt_cv32e40p_tb.obi_memory_instr_if.rdata
+    width: 32

@@ -1,0 +1,24 @@
+subsystem: otbn
+protocol: tilelink_ul
+description: >
+  Same valid/ready handshake as AES's protocol.yaml, plus an opcode filter
+  restricting capture to write requests (TL-UL PutFullData=0,
+  PutPartialData=1). This filter matters here specifically because the
+  destination is file-based (Layer 3): a flat data-word file collapses
+  away the opcode field, so a stray Get (read, opcode=4) would inject a
+  meaningless data value into the reconstructed memory image. The
+  sequence-based AES destination doesn't need this filter because it
+  replays the full transaction record, opcode included.
+qualifier:
+  signals: [req_valid, req_ready]
+  filters:
+    - role: opcode
+      in: [0, 1]
+fields:
+  - name: address
+    source: address
+  - name: data
+    source: data
+  - name: mask
+    source: mask
+transaction_name: tl_a_channel_write_txn

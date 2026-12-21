@@ -1,0 +1,20 @@
+CDSR release v1.1
+Copyright 2026 Praveen Kumar Vagala. Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party material
+--------------------
+* testbench_patches/opentitan_testbench.patch and testbench_patches/aes_core_bug_injection.patch are
+  diffs against the OpenTitan project (Apache-2.0). The upstream licence continues to apply to the
+  patched hunks.
+* testbench_patches/corevverif_testbench.patch is a diff against the OpenHW core-v-verif project
+  (Solderpad Hardware License; the exact version is given in the licence file of the pinned upstream revision). The upstream
+  licence continues to apply to the patched hunks.
+* The upstream sources are not bundled; they are obtained from their public repositories at the
+  revisions recorded in MANIFEST.json.
+* Python dependencies (PyYAML, jsonschema, Jinja2) are used under their own permissive licences and
+  are not redistributed.
+* Synopsys, Verdi and FSDB are trademarks of their respective owners. No vendor software,
+  libraries, waveforms or simulator output are included.
+* The patches remain under the licence of the upstream project they modify (Apache-2.0 for OpenTitan,
+  Solderpad Hardware License for core-v-verif), not under this repository's licence.
+* OpenTitan, OpenHW and CORE-V are names of their respective owners; no affiliation or endorsement is implied.

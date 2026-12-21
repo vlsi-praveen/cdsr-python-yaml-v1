@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Layer 1: Config",
+  "description": "Declares which chip/core-level signals to capture and their roles. Subsystem-specific: hierarchy and signal names change per IP, but this shape stays generic.",
+  "type": "object",
+  "required": ["subsystem", "clock", "signals"],
+  "properties": {
+    "subsystem": {"type": "string"},
+    "description": {"type": "string"},
+    "clock": {"type": "string"},
+    "clock_edge": {"enum": ["rising", "falling"], "default": "rising", "description": "Which clock edge qualifying conditions are sampled at."},
+    "reset": {"type": "string"},
+    "reset_active_low": {"type": "boolean", "default": true},
+    "fsdb_scope": {
+      "type": "object",
+      "description": "OPTIONAL: restricts the FSDB->VCD conversion to this subtree via fsdb2vcd's own -s/-level scoping, instead of converting the whole chip/core capture. Worth setting whenever your signals all live under one common ancestor and the full FSDB is large -- fsdb2vcd's cost scales with total chip signal count, not with what this file declares. If ANY source in a multi-source run omits this, the engine falls back to an unscoped (but still correct) conversion for all sources.",
+      "required": ["path", "level"],
+      "properties": {
+        "path": {"type": "string", "description": "Slash-separated hierarchical path (fsdb2vcd's own syntax, e.g. /top/foo/bar) -- NOT the dot-separated form used in hier_path below."},
+        "level": {"type": "integer", "minimum": 1, "description": "How many levels of descendants under path to include; must reach every hier_path's depth relative to path."}
+      }
+    },
+    "signals": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["role", "hier_path", "width"],
+        "properties": {
+          "role": {"type": "string", "description": "Symbolic name used by Layer 2/3 to refer to this signal"},
+          "hier_path": {"type": "string", "description": "Dot-separated hierarchical path in the chip/core-level DUT"},
+          "width": {"type": "integer", "minimum": 1}
+        }
+      }
+    }
+  }
+}
