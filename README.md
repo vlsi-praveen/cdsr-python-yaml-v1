@@ -84,4 +84,3 @@ are included.
 
 The per-seed replay sequence `evidence/seeds/seed_*/aes_input_only_replay_vseq.sv` is the `aes_fsdb_replay_vseq` sequence of the paper (input-only replay); `evidence/aes_smoke_replay_seq.sv` is the `aes_fsdb_replay_seq` sequence of the `aes_smoke` extraction benchmark. `subsystems/_template/dest_tb.yaml` is a placeholder stub and is not expected to validate.
 Patches under `testbench_patches/` remain under the licence of the upstream project they modify, not under this repository's licence.
-The files `cdsr-reviewer-artifact-v1.0.*` in the repository root are the earlier minimal release (engine and configurations only).
